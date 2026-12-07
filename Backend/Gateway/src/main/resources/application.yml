@@ -1,0 +1,41 @@
+server:
+  port: 8000
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+      routes:
+        - id: users-service
+          uri: http://localhost:8090
+          predicates:
+            - Path=/api/users,/api/users/**
+          filters:
+            - RewritePath=/api/users(?<segment>/?.*), /api/user$\{segment}
+        - id: product-service
+          uri: http://localhost:8099
+          predicates:
+            - Path=/api/products,/api/products/**
+          filters:
+            - RewritePath=/api/products(?<segment>/?.*), /api/product$\{segment}
+        - id: cart-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/cart,/api/cart/**
+        - id: order-service
+          uri: http://localhost:8091
+          predicates:
+            - Path=/api/orders,/api/orders/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

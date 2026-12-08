@@ -16,7 +16,7 @@ import java.util.Map;
 
 @RestController
 @CrossOrigin(
-        origins = {"http://localhost:5173", "http://localhost:3000"},
+        originPatterns = "*",
         allowedHeaders = "*",
         methods = {RequestMethod.GET, RequestMethod.POST, RequestMethod.PUT, RequestMethod.DELETE, RequestMethod.OPTIONS}
 )

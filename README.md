@@ -4,7 +4,7 @@ This package is prepared for **local development only**. Cloud deployment config
 
 ## Architecture
 
-React/Vite frontend → Spring Cloud API Gateway → Users, Product, Cart and Order services → local MySQL.
+React/Vite frontend → Spring Cloud API Gateway → Users, Product, Cart and Order services → TiDB Cloud.
 
 | Component | Port |
 |---|---:|
@@ -19,43 +19,28 @@ React/Vite frontend → Spring Cloud API Gateway → Users, Product, Cart and Or
 
 Install:
 - JDK 21
-- MySQL Server 8.x (or compatible MySQL)
 - Node.js 20 or later
 - Maven 3.9+ (needed for the Gateway, which does not currently include Maven Wrapper)
 
 Verify in Command Prompt:
 ```bat
 java -version
-mysql --version
 node -v
 npm -v
 mvn -v
 ```
 
-## 1. Create local databases
+## 1. TiDB Cloud databases
 
-Start the MySQL service. Open MySQL Workbench or the MySQL command line and execute `local-databases.sql`.
+All four backend services connect to **TiDB Cloud** over TLS (`sslMode=VERIFY_IDENTITY`).
 
-The four schemas are:
-- `users_db`
+The four schemas on TiDB Cloud are:
+- `user_db`
 - `product_db`
-- `cart_db`
+- `cart_db` (verify exact name in TiDB Cloud Console)
 - `order_db`
 
-The services use local defaults:
-- host: `localhost`
-- port: `3306`
-- username: `root`
-- password: empty
-
-If your local MySQL username/password differs, set environment variables before starting each service:
-```bat
-set DB_USERNAME=root
-set DB_PASSWORD=your_mysql_password
-```
-You can also edit the `spring.datasource.username` and `spring.datasource.password` values in each service's `application.properties`.
-
-Hibernate is configured with `ddl-auto=update` for this development setup. It creates/updates tables automatically; the SQL script only creates the databases.
+Each service reads `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` from environment variables (`Users` also requires `JWT_SECRET`). See [.env.example](.env.example) for dummy examples, or create a gitignored `application-local.properties` per service for local overrides. Hibernate is configured with `ddl-auto=update` and creates/updates tables automatically.
 
 ## 2. Start the backend
 
@@ -108,11 +93,10 @@ This checks the Gateway process only. Also verify the service terminals have sta
 
 ## 5. Common local issues
 
-### MySQL connection refused
-- Confirm MySQL Server is running.
-- Confirm port 3306 is available.
-- Check the username/password in each service's `application.properties`.
-- Confirm the four databases exist.
+### TiDB Cloud connection error / Communications link failure
+- Confirm the TiDB Cloud cluster is Active and your IP is allowed in the IP Access List.
+- Confirm outbound traffic on port `4000` (TLS) is not blocked by your network/firewall/antivirus.
+- Check the username/password and schema name in each service's `application.properties`.
 
 ### Address already in use
 Another process is using one of the service ports. Stop that process or change the service port and update the Gateway route.

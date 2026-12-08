@@ -3,7 +3,7 @@ import { localStore } from './localStore';
 import { userId } from './utils/auth';
 
 const base = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
-const http = axios.create({ baseURL: base, timeout: 5000 });
+const http = axios.create({ baseURL: base, timeout: 30000 });
 
 http.interceptors.request.use(c => {
   const token = localStorage.getItem('token');

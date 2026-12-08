@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 echo Starting E-Commerce Microservices locally...
-echo Make sure MySQL is running and the four databases have been created.
+echo Services are configured to connect to TiDB Cloud (user_db, product_db, card_db, order_db).
 echo.
 
 start "Users Service - 8090" cmd /k "cd /d ""%~dp0Backend\Users"" && mvnw.cmd spring-boot:run"

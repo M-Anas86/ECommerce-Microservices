@@ -1,3 +1,4 @@
+
 server:
   port: ${PORT:8000}
 
@@ -13,21 +14,24 @@ spring:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
       routes:
         - id: users-service
-          uri: ${USERS_SERVICE_BASE_URL:http://localhost:8090}
+          uri: ${USERS_SERVICE_BASE_URL:https://ecommerce-microservices-n9fo.onrender.com}
           predicates:
             - Path=/api/users,/api/users/**
           filters:
             - RewritePath=/api/users(?<segment>/?.*), /api/user$\{segment}
+
         - id: product-service
-          uri: ${PRODUCT_SERVICE_BASE_URL:http://localhost:8099}
+          uri: ${PRODUCT_SERVICE_BASE_URL:https://ecommerce-microservices-3.onrender.com}
           predicates:
             - Path=/api/products,/api/products/**
           filters:
             - RewritePath=/api/products(?<segment>/?.*), /api/product$\{segment}
+
         - id: cart-service
-          uri: ${CART_SERVICE_BASE_URL:http://localhost:8083}
+          uri: ${CART_SERVICE_BASE_URL:https://ecommerce-microservices-1-wn0k.onrender.com}
           predicates:
             - Path=/api/cart,/api/cart/**
+        
         - id: order-service
           uri: ${ORDER_SERVICE_BASE_URL:http://localhost:8091}
           predicates:

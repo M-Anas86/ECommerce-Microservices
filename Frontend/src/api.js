@@ -3,7 +3,7 @@ import { localStore } from './localStore';
 import { userId } from './utils/auth';
 
 const base = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
-const http = axios.create({ baseURL: base, timeout: 30000 });
+const http = axios.create({ baseURL: base, timeout: 60000 });
 
 http.interceptors.request.use(c => {
   const token = localStorage.getItem('token');
@@ -58,13 +58,15 @@ function applyExtras(product) {
 
 function isLocalSession() {
   const token = localStorage.getItem('token') || '';
-  return token.startsWith('local-') || sessionStorage.getItem(LOCAL_MODE_KEY) === '1';
+  return token.startsWith('local-');
 }
 
 function setLocalMode(active) {
-  if (active) sessionStorage.setItem(LOCAL_MODE_KEY, '1');
-  else sessionStorage.removeItem(LOCAL_MODE_KEY);
+  if (!active) sessionStorage.removeItem(LOCAL_MODE_KEY);
 }
+
+// Clear any sticky fallback flag so hosted reloads always query the live API
+sessionStorage.removeItem(LOCAL_MODE_KEY);
 
 async function withFallback(remoteCall, localCall, fallbackStatuses = []) {
   if (isLocalSession()) {
@@ -74,10 +76,6 @@ async function withFallback(remoteCall, localCall, fallbackStatuses = []) {
     return await remoteCall();
   } catch (err) {
     const status = err?.response?.status;
-    if (!err?.response) {
-      setLocalMode(true);
-      return localCall();
-    }
     if (fallbackStatuses.includes(status)) {
       return localCall();
     }
@@ -106,28 +104,20 @@ export const api = {
     );
   },
 
-  products: async () =>
-    withFallback(
-      async () => (data(await http.get('/api/products')) || []).map(applyExtras),
-      () => localStore.products()
-    ),
+  products: async () => (data(await http.get('/api/products')) || []).map(applyExtras),
 
-  product: async id =>
-    withFallback(
-      async () => {
-        try {
-          return applyExtras(data(await http.get(`/api/products/${id}`)));
-        } catch (err) {
-          if (err?.response?.status === 404 || err?.response?.status === 405) {
-            const list = data(await http.get('/api/products')) || [];
-            const found = list.find(p => String(p.id) === String(id));
-            if (found) return applyExtras(found);
-          }
-          throw err;
-        }
-      },
-      () => localStore.product(id)
-    ),
+  product: async id => {
+    try {
+      return applyExtras(data(await http.get(`/api/products/${id}`)));
+    } catch (err) {
+      if (err?.response?.status === 404 || err?.response?.status === 405) {
+        const list = data(await http.get('/api/products')) || [];
+        const found = list.find(p => String(p.id) === String(id));
+        if (found) return applyExtras(found);
+      }
+      throw err;
+    }
+  },
 
   sellerProducts: async user => {
     const uid = userId(user);
